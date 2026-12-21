@@ -1,21 +1,26 @@
 namespace io_frame;
 import std;
 root struct Decoder { header: i64 = 0, seen: i64 = 0, data: u8[>..] = [], }
-fn frame_diagnostic(rc: i64) -> const u8[:] {
+inline fn frame_diagnostic(rc: i64) -> const u8[:] {
     if rc == -1 { return "invalid input"; } if rc == -2 { return "frame too large"; } if rc == -3 { return "truncated"; } if rc == 0 { return "need input"; } return "ok";
 }
-fn read_frame(d: Decoder&, src: const u8[:], pos: i64&, eof: bool, limit: i64, out: u8[>..]&) -> i64 {
-    if pos < 0 || pos > src.len || limit < 0 || limit > 65535 || d.seen < 0 || d.seen > 2 || d.header < 0 || d.header > 65535 || d.data.len > d.header { return -1; }
-    var header = d.header; var seen = d.seen; var i = pos;
-    while seen < 2 && i < src.len { header = header * 256 + src[i]; seen += 1; i += 1; }
+inline fn read_frame(d: Decoder&, src: const u8[:], pos: i64&, eof: bool, limit: i64, out: u8[>..]&) -> i64 {
+    let p0 = pos;
+    if p0 < 0 || p0 > src.len || limit < 0 || limit > 65535 || d.seen < 0 || d.seen > 2 || d.header < 0 || d.header > 65535 || d.data.len > d.header { return -1; }
+    let view = src[p0..];
+    var header = d.header; var seen = d.seen; var i = 0;
+    while seen < 2 && i < view.len { header = (header << 8) + view[i]; seen += 1; i += 1; }
     if seen == 2 && header > limit { return -2; }
+    let off = i;
     let need = header - d.data.len;
-    if seen == 2 && need <= src.len - i {
-        out.append(d.data); out.append(src[i..i + need]); pos = i + need; d.header = 0; d.seen = 0; d.data.resize(0); return 1;
+    let end = off + need;
+    if seen == 2 && off >= 0 && off <= end && end <= view.len {
+        out.append(d.data); out.append(view[off..end]); pos = p0 + end; d.header = 0; d.seen = 0; d.data.resize(0); return 1;
     }
     if eof { return -3; }
-    d.header = header; d.seen = seen; d.data.append(src[i..]); pos = src.len; return 0;
+    if off >= 0 && off <= view.len { d.data.append(view[off..]); }
+    d.header = header; d.seen = seen; pos = src.len; return 0;
 }
-fn write_frame(data: const u8[:], out: u8[>..]&) -> bool {
-    if data.len > 65535 { return false; } out.push((data.len / 256) as u8); out.push((data.len % 256) as u8); out.append(data); return true;
+inline fn write_frame(data: const u8[:], out: u8[>..]&) -> bool {
+    if data.len > 65535 { return false; } out.push((data.len >> 8) as u8); out.push((data.len & 255) as u8); out.append(data); return true;
 }
