@@ -24,3 +24,14 @@ inline fn read_frame(d: Decoder&, src: const u8[:], pos: i64&, eof: bool, limit:
 inline fn write_frame(data: const u8[:], out: u8[>..]&) -> bool {
     if data.len > 65535 { return false; } out.push((data.len >> 8) as u8); out.push((data.len & 255) as u8); out.append(data); return true;
 }
+inline fn reset(d: Decoder&) { d.header = 0; d.seen = 0; d.data.resize(0); }
+inline fn pending_len(d: const Decoder&) -> i64 { return d.data.len; }
+inline fn is_idle(d: const Decoder&) -> bool { return d.seen == 0 && d.data.len == 0; }
+inline fn encoded_len(payload_len: i64) -> i64 {
+    if payload_len < 0 || payload_len > 65535 { return -1; }
+    return payload_len + 2;
+}
+inline fn peek_frame_len(src: const u8[:]) -> i64 {
+    if src.len < 2 { return -1; }
+    return ((src[0] as i64) << 8) | src[1];
+}

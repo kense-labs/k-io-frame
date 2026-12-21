@@ -25,5 +25,12 @@ fn main() {
     assert(io_frame::frame_diagnostic(io_frame::read_frame(d, "bcZ", pos, true, 2, out)) == "frame too large" && d.data[..] == "a" && pos == 0);
     assert(io_frame::read_frame(d, "b", pos, true, 3, out) == -3 && out[..] == "!");
     assert(io_frame::read_frame(d, "bcZ", pos, true, 3, out) == 1 && out[..] == "!abc" && pos == 2);
+    assert(io_frame::is_idle(d) && io_frame::pending_len(d) == 0);
+    assert(io_frame::encoded_len(3) == 5 && io_frame::encoded_len(65536) == -1);
+    assert(io_frame::peek_frame_len("\x01\x02") == 258 && io_frame::peek_frame_len("\x01") == -1);
+    pos = 0;
+    assert(io_frame::read_frame(d, "\0\x04ab", pos, false, 4, out) == 0 && !io_frame::is_idle(d) && io_frame::pending_len(d) == 2);
+    io_frame::reset(d);
+    assert(io_frame::is_idle(d) && io_frame::pending_len(d) == 0);
     print("E2E OK");
 }

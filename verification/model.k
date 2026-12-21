@@ -14,6 +14,8 @@ fn main() {
         let code = if success { 1 } else { if waits { 0 } else { if want > limit { -2 } else { -3 } } };
         var expected = str("*"); if success { expected.append("abcde"[0..want]); }
         let expected_pos = if success { 2 + want } else { if waits { 2 + available } else { 0 } };
-        law(k, success, rc == 1, rc == code && p == expected_pos && out[..] == expected[..] && d.data.len == (if waits { available } else { 0 })); k += 1;
+        let plen = io_frame::peek_frame_len(bytes[0..2 + available]);
+        let idle_ok = io_frame::is_idle(d) == !waits;
+        law(k, success, rc == 1, rc == code && p == expected_pos && out[..] == expected[..] && io_frame::pending_len(d) == (if waits { available } else { 0 }) && idle_ok && plen == want && io_frame::encoded_len(want) == want + 2); k += 1;
     } } } }
 }

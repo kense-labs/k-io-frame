@@ -3,8 +3,14 @@
 建议导入名为 `io_frame`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-read_frame(input, options) -> Result
-frame_diagnostic(error) -> Diagnostic
+read_frame(d, src, pos, eof, limit, out) -> i64
+write_frame(data, out) -> bool
+reset(d)
+pending_len(d) -> i64
+is_idle(d) -> bool
+encoded_len(payload_len) -> i64
+peek_frame_len(src) -> i64
+frame_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |

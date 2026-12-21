@@ -2,6 +2,12 @@
 
 All notable changes to `k-io-frame` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- Added `reset`, `pending_len`, `is_idle`, `encoded_len`, and `peek_frame_len` to `io_frame`.
+- Extended E2E tests and formal verification model to cover frame length peeking, encoded length queries, decoder idle/pending state, and reset.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification
